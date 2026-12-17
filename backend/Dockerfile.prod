@@ -1,0 +1,22 @@
+﻿# Multi-stage production image
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+
+FROM node:20-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Non-root user
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=build --chown=app:app /app /app
+USER app
+
+EXPOSE 5000
+CMD ["node", "src/server.js"]
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:5000/healthz/ready || exit 1

@@ -1,0 +1,66 @@
+node_modules/
+.env
+.env.local
+*.log
+logs/
+coverage/
+dist/
+.DS_Store
+
+
+# Node / Backend / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+.next/
+.vite/
+coverage/
+
+# Environment & Secrets (NEVER commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Python / AI Services
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local Storage, Logs, Backups & Runtime Data
+logs/
+*.log
+uploads/
+storage/
+backups/
+dump/
+tmp/
+temp/
+*.tmp
+
+# Docker local volumes / overrides
+docker-compose.override.yml
+.docker/
+
+# Testing / Reports
+playwright-report/
+test-results/
+zap-report*
+*.har
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
