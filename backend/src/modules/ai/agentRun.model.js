@@ -21,6 +21,7 @@ const agentRunSchema = new mongoose.Schema(
     durationMs: Number,
     requiresHumanApproval: { type: Boolean, default: false },
     approvalId: { type: mongoose.Schema.Types.ObjectId, ref: 'Approval' },
+    workflowExecutionId: { type: mongoose.Schema.Types.ObjectId, ref: 'WorkflowExecution', index: true },
   },
   { timestamps: true }
 );

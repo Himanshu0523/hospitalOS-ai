@@ -19,6 +19,10 @@ const agentToolSchema = new mongoose.Schema(
         requiresApproval: { type: Boolean, default: false },
         rateLimitPerMinute: { type: Number, default: 60 },
         enabled: { type: Boolean, default: true },
+        allowedRoles: [String],                                   // roles allowed to call this tool
+        inputSchema: Object,                                      // JSON schema for validation
+        outputSchema: Object,                                     // JSON schema for the response
+        requiredPermission: String,                               // e.g. 'patient:read'
     },
     { timestamps: true }
 );

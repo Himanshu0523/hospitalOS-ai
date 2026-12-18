@@ -2,21 +2,21 @@
 const mongoose = require('mongoose');
 
 const workflowNodeSchema = new mongoose.Schema({
-  id: { type: String, required: true },
-  type: {
-    type: String,
-    required: true,
-    enum: ['trigger','validate','condition','tool','approval','notify','loop','delay'],
-  },
-  config: { type: Object, default: {} },
-  // Execution policy (all optional — defaults from executor)
-  retry: {
-    maxAttempts: { type: Number, default: 1 },     // 1 = no retry
-    backoffMs: { type: Number, default: 1000 },
-    backoffType: { type: String, enum: ['fixed','exponential'], default: 'exponential' },
-    retryOn: [String],                             // error message substrings (empty = all)
-  },
-  timeoutMs: { type: Number, default: 60000 },     // kill handler after N ms
+    id: { type: String, required: true },
+    type: {
+        type: String,
+        required: true,
+        enum: ['trigger','validate','condition','tool','approval','notify','loop','delay'],
+    },
+    config: { type: Object, default: {} },
+    // Execution policy (all optional — defaults from executor)
+    retry: {
+        maxAttempts: { type: Number, default: 1 },     // 1 = no retry
+        backoffMs: { type: Number, default: 1000 },
+        backoffType: { type: String, enum: ['fixed','exponential'], default: 'exponential' },
+        retryOn: [String],                             // error message substrings (empty = all)
+    },
+    timeoutMs: { type: Number, default: 60000 },     // kill handler after N ms
 }, { _id: false });
 
 const workflowEdgeSchema = new mongoose.Schema(

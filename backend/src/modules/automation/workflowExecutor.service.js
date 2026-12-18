@@ -17,7 +17,7 @@ const delayQueue = new Queue('workflow-delay', {
 const MAX_NODES_PER_EXECUTION = 500;
 const MAX_PARALLEL_BRANCHES = 20;
 
-// ── Helpers ────────────────────────────────────────
+//    Helpers                                         
 function findNextNode(workflow, currentNodeId, branchLabel = null) {
   const edges = workflow.edges || [];
   if (branchLabel) {
@@ -34,7 +34,7 @@ function outgoingEdges(workflow, nodeId) {
   return (workflow.edges || []).filter(e => e.from === nodeId);
 }
 
-// ── Retry wrapper ──────────────────────────────────
+//    Retry wrapper                                   
 async function executeWithRetry(handler, { node, context, execution, workflow }) {
   const retry = node.retry || {};
   const maxAttempts = Math.max(1, retry.maxAttempts || 1);
@@ -73,7 +73,7 @@ async function executeWithRetry(handler, { node, context, execution, workflow })
   return { ok: false, error: lastError, attempts: maxAttempts };
 }
 
-// ── Main entry: start a new execution ─────────────
+//    Main entry: start a new execution              
 async function start({ hospitalId, workflowId, trigger, input, actorId }) {
   const workflow = await Workflow.findOne({ _id: workflowId, hospitalId });
   if (!workflow) throw new NotFoundError('Workflow not found');
@@ -108,7 +108,7 @@ async function start({ hospitalId, workflowId, trigger, input, actorId }) {
   const triggerNode = workflow.nodes.find(n => n.type === 'trigger');
   if (!triggerNode) {
     execution.status = 'failed';
-    execution.error = 'No trigger node found';
+    execution.error = `Node ${node.id} failed: ${error.message} (attempts: ${attempts})`;
     await execution.save();
     return execution;
   }
@@ -117,7 +117,7 @@ async function start({ hospitalId, workflowId, trigger, input, actorId }) {
   return execution;
 }
 
-// ── Node runner (sequential with fan-out + loop support) ────
+//    Node runner (sequential with fan-out + loop support)     
 async function runFromNode(execution, workflow, nodeId, context, state) {
   if (state.nodeCount > MAX_NODES_PER_EXECUTION) {
     execution.status = 'failed';
@@ -181,7 +181,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
       await nodeExec.save();
 
       execution.status = 'failed';
-      execution.error = `Node ${node.id} failed: ${error.message}`;
+      execution.error = `Node ${node.id} failed: ${error.message} (attempts: ${attempts})`;
       execution.currentNodeId = node.id;
       execution.completedAt = new Date();
       execution.durationMs = execution.completedAt - execution.startedAt;
@@ -195,7 +195,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
     nodeExec.durationMs = Date.now() - startMs;
     await nodeExec.save();
 
-    // ── PAUSE: approval ───────────────────────
+    //  PAUSE: approval                       
     if (result.paused && result.approvalId) {
       execution.status = 'waiting_approval';
       execution.currentNodeId = node.id;
@@ -205,7 +205,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
       return;
     }
 
-    // ── PAUSE: delay ─────────────────────────
+    //  PAUSE: delay 
     if (result.paused && result.delayMs) {
       execution.status = 'waiting_delay';
       execution.currentNodeId = node.id;
@@ -225,7 +225,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
       return;
     }
 
-    // ── FAN OUT: parallel branches ───────────
+    //  FAN OUT: parallel branches 
     if (result.fanOut && result.fanOut.length > 0) {
       if (result.fanOut.length > MAX_PARALLEL_BRANCHES) {
         execution.status = 'failed';
@@ -290,7 +290,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
       return;
     }
 
-    // ── LOOP ─────────────────────────────────
+    //  LOOP 
     if (result.loopEmit) {
       const { loopNodeId, nextItemIndex, items } = result;
       const loopNode = workflow.nodes.find(n => n.id === loopNodeId);
@@ -403,7 +403,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
   await execution.save();
 }
 
-// ── Run a single parallel branch ──────────────────
+//  Run a single parallel branch 
 async function runBranch(execution, workflow, branchIdx, nodeId, context, parentState) {
   let currentId = nodeId;
   const state = { ...parentState };
@@ -494,7 +494,7 @@ async function runBranch(execution, workflow, branchIdx, nodeId, context, parent
   );
 }
 
-// ── Loop body runner ──────────────────────────────
+//  Loop body runner 
 async function runLoopBody(execution, workflow, bodyNodeId, bodyCtx, loopNodeId, itemIndex, items, state) {
   let currentId = bodyNodeId;
   let guard = 0;
@@ -567,7 +567,7 @@ async function runLoopBody(execution, workflow, bodyNodeId, bodyCtx, loopNodeId,
   return true;
 }
 
-// ── Resume after approval (existing) ──────────────
+//  Resume after approval (existing) 
 async function resumeAfterApproval(executionId, approvalDecision) {
   const execution = await WorkflowExecution.findById(executionId);
   if (!execution) throw new NotFoundError('Execution not found');
@@ -615,7 +615,7 @@ async function resumeAfterApproval(executionId, approvalDecision) {
   return execution;
 }
 
-// ── Resume after delay ────────────────────────────
+//  Resume after delay 
 async function resumeAfterDelay(executionId) {
   const execution = await WorkflowExecution.findById(executionId);
   if (!execution) throw new NotFoundError('Execution not found');
@@ -642,13 +642,15 @@ async function resumeAfterDelay(executionId) {
   return execution;
 }
 
-// ── Cancel execution ──────────────────────────────
+//  Cancel execution 
 async function cancelExecution(hospitalId, executionId, actorId) {
   const exec = await WorkflowExecution.findOne({ _id: executionId, hospitalId });
   if (!exec) throw new NotFoundError('Execution not found');
   if (['completed','failed','cancelled','rejected'].includes(exec.status)) {
     throw new ConflictError(`Execution is ${exec.status}, cannot cancel`);
   }
+
+  const prevStatus = exec.status;
   exec.status = 'cancelling';
   await exec.save();
 
@@ -663,7 +665,7 @@ async function cancelExecution(hospitalId, executionId, actorId) {
 
   // The executor's next cancellation check will flip to 'cancelled'. If it's
   // waiting on a delay or approval, no loop will run — set now.
-  if (['waiting_approval','waiting_delay'].includes(exec.status)) {
+  if (['waiting_approval','waiting_delay'].includes(prevStatus)) {
     exec.status = 'cancelled';
     exec.completedAt = new Date();
     exec.durationMs = exec.completedAt - exec.startedAt;
@@ -672,7 +674,7 @@ async function cancelExecution(hospitalId, executionId, actorId) {
   return exec;
 }
 
-// ── Query helpers ─────────────────────────────────
+//  Query helpers 
 async function getExecution(hospitalId, executionId) {
   const exec = await WorkflowExecution.findOne({ _id: executionId, hospitalId }).lean();
   if (!exec) throw new NotFoundError('Execution not found');

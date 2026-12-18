@@ -5,7 +5,7 @@ const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 const swaggerUi = require('swagger-ui-express');
 
-const config = require('./config/env');
+const config = require('./config/');
 const redis = require('./config/redis');
 const swaggerSpec = require('./config/swagger');
 
