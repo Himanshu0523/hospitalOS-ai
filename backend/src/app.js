@@ -15,7 +15,7 @@ const { globalLimiter } = require('./middleware/rateLimiter');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { csrfProtect, setCsrfCookie } = require('./middleware/csrfProtection');
 const razorpayWebhookRouter = require('./modules/billing/razorpayWebhook.routes');
-
+const webhookRouter = require('./modules/automation/triggers/webhookTrigger.routes');
 const { router: metricsRouter, countMiddleware } = require('./modules/monitoring/metrics.routes');
 
 // Unauthenticated credential endpoints do not rely on cookies for auth
@@ -46,6 +46,10 @@ function createApp() {
             credentials: true, // required for HttpOnly refresh cookie
         })
     );
+
+    // Webhook routes need raw body for HMAC verification (MUST be before express.json() & csrfProtect)
+    app.use('/api/v1/automation/webhooks', express.raw({ type: '*/*', limit: '2mb' }), webhookRouter);
+
     app.use(express.json({ limit: '2mb' }));
     app.use(express.urlencoded({ extended: true }));
     app.use(cookieParser(config.cookieSecret));

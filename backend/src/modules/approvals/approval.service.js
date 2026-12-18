@@ -1,4 +1,3 @@
-
 const Approval = require('./approval.model');
 const Invoice = require('../billing/invoice.model');
 const auditService = require('../audit/audit.service');
@@ -59,6 +58,17 @@ async function decide(hospitalId, id, decidedBy, { approve, note }) {
         resourceType: 'Approval', resourceId: a._id, status: 'success',
     });
 
+    // If this approval gates a workflow execution, resume it
+    if (a.resourceType === 'WorkflowExecution') {
+        try {
+            const executor = require('../automation/workflowExecutor.service');
+            await executor.resumeAfterApproval(a.resourceId, approve ? 'approved' : 'rejected');
+        } catch (e) {
+            console.error('[approval] workflow resume failed:', e.message);
+        }
+        return a; // Do not run the generic execute() — the workflow engine handles it
+    }
+
     if (approve) {
         try { await execute(a); }
         catch (e) {
@@ -109,4 +119,5 @@ async function execute(a) {
     a.executedAt = new Date();
     await a.save();
 }
+
 module.exports = { request, list, decide, needsApproval, REFUND_APPROVAL_THRESHOLD };

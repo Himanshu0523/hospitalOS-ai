@@ -48,6 +48,15 @@ require('./modules/compliance/retentionPolicy.model');
 require('./modules/compliance/erasureRequest.model');
 require('./modules/ai/agentRun.model');
 
+// Register automation / workflow engine models
+require('./modules/automation/workflow.model');
+require('./modules/automation/workflowVersion.model');
+require('./modules/automation/workflowExecution.model');
+require('./modules/automation/workflowNodeExecution.model');
+require('./modules/automation/workflowTrigger.model');
+require('./modules/automation/agentRegistry.model');
+require('./modules/automation/agentTool.model');
+
 async function start() {
     await connectDB();
     await detect();
@@ -71,6 +80,19 @@ async function start() {
     const reminderWorker = startReminderWorker();
     const stopOutbox = startOutboxDrainer({ intervalMs: 5000 });
 
+    // Phase 2: Scheduled workflow trigger worker
+    const { startScheduledWorker } = require('./modules/automation/triggers/scheduledTrigger.worker');
+    const scheduledService = require('./modules/automation/triggers/scheduledTrigger.service');
+
+    const scheduledWorker = startScheduledWorker();
+    await scheduledService.scheduleAllActive();
+    console.log('[workers] scheduled trigger worker started');
+
+    // Phase 3: Delay worker for pause-and-resume workflows
+    const { startDelayWorker } = require('./modules/automation/triggers/delay.worker');
+    const delayWorker = startDelayWorker();
+    console.log('[workers] delay worker started');
+
     // Schedule daily data retention enforcement (24h)
     const retentionInterval = setInterval(async () => {
         try {
@@ -85,7 +107,7 @@ async function start() {
         }
     }, 24 * 60 * 60 * 1000).unref();
 
-    logger.info('workers started (notification, reminder, outbox drainer, retention)');
+    logger.info('workers started (notification, reminder, outbox drainer, scheduled trigger, delay, retention)');
 
     const shutdown = async (signal) => {
         logger.info({ signal }, 'shutting down server');
@@ -94,6 +116,8 @@ async function start() {
         await Promise.allSettled([
             notificationWorker.close(),
             reminderWorker.close(),
+            scheduledWorker.close(),
+            delayWorker.close(),
         ]);
         io.close();
         server.close(async () => {

@@ -24,6 +24,15 @@ async function drainOnce() {
             row.status = 'sent';
             row.sentAt = new Date();
             await row.save();
+
+            // Phase 1 automation trigger
+            const eventListener = require('../modules/automation/triggers/eventListener');
+            eventListener.onEventProcessed({
+                hospitalId: row.hospitalId,
+                eventType: row.eventType,
+                eventId: row._id.toString(),
+                payload: row.payload,
+            }).catch((e) => console.error('[automation] event trigger error', e.message));
         } catch (e) {
             row.attempts = (row.attempts || 0) + 1;
             row.lastError = e.message;

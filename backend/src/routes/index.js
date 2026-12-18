@@ -45,6 +45,8 @@ const retentionRoutes = require('../modules/compliance/retention.routes');
 const erasureRoutes = require('../modules/compliance/erasure.routes');
 const agentRunRoutes = require('../modules/ai/agentRun.routes');
 const aiRoutes = require('../modules/ai/ai.routes');
+const workflowRoutes = require('../modules/automation/workflow.routes');
+const executionRoutes = require('../modules/automation/execution.routes');
 
 const router = express.Router();
 
@@ -91,6 +93,8 @@ router.use('/compliance/retention', retentionRoutes);
 router.use('/compliance/erasure', erasureRoutes);
 router.use('/ai/agent-runs', agentRunRoutes);
 router.use('/ai', aiRoutes);
+router.use('/automation/workflows', workflowRoutes);
+router.use('/automation/executions', executionRoutes);
 
 // Local file download — validated by signed JWT token
 router.get('/files/local/:token', async (req, res) => {
