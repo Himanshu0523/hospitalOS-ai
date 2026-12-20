@@ -57,7 +57,6 @@ async function addPayment(req, res, next) {
     } catch (e) { next(e); }
 }
 
-
 async function refund(req, res, next) {
     try {
         const { amount, reason } = req.body;
@@ -68,6 +67,7 @@ async function refund(req, res, next) {
             const req_ = await approvalService.request(
                 req.hospitalId,
                 req.user.id,
+                req.user.roles,
                 'invoice.refund',
                 'Invoice',
                 req.params.id,

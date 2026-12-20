@@ -47,6 +47,20 @@ const agentRunRoutes = require('../modules/ai/agentRun.routes');
 const aiRoutes = require('../modules/ai/ai.routes');
 const workflowRoutes = require('../modules/automation/workflow.routes');
 const executionRoutes = require('../modules/automation/execution.routes');
+const agentRoutes = require('../modules/automation/agent.routes');
+const toolRoutes = require('../modules/automation/tool.routes');
+const conversationRoutes = require('../modules/ai/conversation.routes');
+const memoryRoutes = require('../modules/ai/memory.routes');
+const connectionRoutes = require('../modules/integrations/connection.routes');
+const integrationRoutes = require('../modules/integrations/integration.routes');
+const aiDashboardRoutes = require('../modules/ai/aiDashboard.routes');
+const promptVersionRoutes = require('../modules/ai/promptVersion.routes');
+const aiEvaluationRoutes = require('../modules/ai/aiEvaluation.routes');
+const agentFeedbackRoutes = require('../modules/ai/agentFeedback.routes');
+const alertRuleRoutes = require('../modules/ai/alertRule.routes');
+
+
+
 
 const router = express.Router();
 
@@ -93,8 +107,20 @@ router.use('/compliance/retention', retentionRoutes);
 router.use('/compliance/erasure', erasureRoutes);
 router.use('/ai/agent-runs', agentRunRoutes);
 router.use('/ai', aiRoutes);
+router.use('/ai/conversations', conversationRoutes);
+router.use('/ai/memory', memoryRoutes);
+router.use('/ai/dashboard', aiDashboardRoutes);
+router.use('/ai/prompts', promptVersionRoutes);
+router.use('/ai/evaluations', aiEvaluationRoutes);
+router.use('/ai/feedback', agentFeedbackRoutes);
+router.use('/ai/alerts', alertRuleRoutes);
 router.use('/automation/workflows', workflowRoutes);
 router.use('/automation/executions', executionRoutes);
+router.use('/automation/agents', agentRoutes);
+router.use('/automation/tools', toolRoutes);
+router.use('/integrations/connections', connectionRoutes);
+router.use('/integrations', integrationRoutes);
+
 
 // Local file download — validated by signed JWT token
 router.get('/files/local/:token', async (req, res) => {

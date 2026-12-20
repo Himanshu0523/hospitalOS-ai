@@ -25,6 +25,30 @@ async function drainOnce() {
             row.sentAt = new Date();
             await row.save();
 
+            // Forward to external integrations if enabled
+            try {
+                const IntegrationConnection = require('../modules/integrations/integrationConnection.model');
+                const dispatch = require('../modules/integrations/dispatch.service');
+                const integrations = await IntegrationConnection.find({
+                    hospitalId: row.hospitalId,
+                    enabled: true,
+                    provider: { $in: ['webhook', 'n8n'] },
+                }).lean();
+
+                for (const integration of integrations) {
+                    // Respect a whitelist if set in connection.config.eventFilter
+                    const filter = integration.config?.eventFilter;
+                    if (Array.isArray(filter) && filter.length > 0 && !filter.includes(row.eventType)) continue;
+                    dispatch.dispatch({
+                        hospitalId: row.hospitalId,
+                        provider: integration.provider,
+                        sendArgs: { event: row.eventType, payload: row.payload, actorId: null },
+                    }).catch((e) => console.error('[outbox→integration] failed:', e.message));
+                }
+            } catch (e) {
+                console.error('[outbox→integration] dispatch error:', e.message);
+            }
+
             // Phase 1 automation trigger
             const eventListener = require('../modules/automation/triggers/eventListener');
             eventListener.onEventProcessed({

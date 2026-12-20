@@ -21,6 +21,8 @@ const realtime = require('./shared/services/realtime');
 const { startNotificationWorker } = require('./workers/notification.worker');
 const { startReminderWorker } = require('./workers/reminder.worker');
 const { startOutboxDrainer } = require('./workers/outbox.worker');
+const { startApprovalSweeper } = require('./modules/approvals/approvalSweeper.worker');
+
 const storage = require('./config/storage');
 
 const { detect } = require('./config/transactionSupport');
@@ -35,8 +37,10 @@ require('./modules/security/securityEvent.model');
 // Register Phase 8 clinical models so Mongoose builds their indexes on startup
 require('./modules/bloodbank/bloodUnit.model');
 require('./modules/bloodbank/bloodDonor.model');
+
 require('./modules/ambulance/ambulance.model');
 require('./modules/ambulance/ambulanceTrip.model');
+
 require('./modules/kitchen/dietOrder.model');
 require('./modules/physiotherapy/physiotherapySession.model');
 require('./modules/nursing/medicationAdministration.model');
@@ -46,7 +50,16 @@ require('./modules/laboratory/labReference.model');
 
 require('./modules/compliance/retentionPolicy.model');
 require('./modules/compliance/erasureRequest.model');
+
 require('./modules/ai/agentRun.model');
+require('./modules/ai/conversation.model');
+require('./modules/ai/conversationMessage.model');
+require('./modules/ai/agentMemory.model');
+require('./modules/ai/aiUsageLog.model');
+require('./modules/ai/promptVersion.model');
+require('./modules/ai/aiEvaluation.model');
+require('./modules/ai/agentFeedback.model');
+require('./modules/ai/alertRule.model');
 
 // Register automation / workflow engine models
 require('./modules/automation/workflow.model');
@@ -56,6 +69,7 @@ require('./modules/automation/workflowNodeExecution.model');
 require('./modules/automation/workflowTrigger.model');
 require('./modules/automation/agentRegistry.model');
 require('./modules/automation/agentTool.model');
+require('./modules/automation/toolCallLog.model');
 
 async function start() {
     await connectDB();
@@ -93,6 +107,20 @@ async function start() {
     const delayWorker = startDelayWorker();
     console.log('[workers] delay worker started');
 
+    // Phase 6: Approval escalation & expiry sweeper
+    const stopApprovalSweeper = startApprovalSweeper({ intervalMs: 60000 });
+    console.log('[workers] approval sweeper started');
+
+    // Phase 7: Memory & expired conversation message purge worker
+    const { startMemoryPurgeWorker } = require('./modules/ai/memoryPurge.worker');
+    const stopMemoryPurge = startMemoryPurgeWorker({ intervalMs: 60 * 60 * 1000 });
+    console.log('[workers] memory purge worker started');
+
+    // Phase 9: AI monitoring & alert rule worker
+    const { startAlertWorker } = require('./modules/ai/alert.worker');
+    const stopAlertWorker = startAlertWorker({ intervalMs: 5 * 60 * 1000 });
+    console.log('[workers] alert worker started');
+
     // Schedule daily data retention enforcement (24h)
     const retentionInterval = setInterval(async () => {
         try {
@@ -107,11 +135,14 @@ async function start() {
         }
     }, 24 * 60 * 60 * 1000).unref();
 
-    logger.info('workers started (notification, reminder, outbox drainer, scheduled trigger, delay, retention)');
+    logger.info('workers started (notification, reminder, outbox drainer, scheduled trigger, delay, approval sweeper, memory purge, alert, retention)');
 
     const shutdown = async (signal) => {
         logger.info({ signal }, 'shutting down server');
         stopOutbox();
+        stopApprovalSweeper?.();
+        stopMemoryPurge?.();
+        stopAlertWorker?.();
         clearInterval(retentionInterval);
         await Promise.allSettled([
             notificationWorker.close(),

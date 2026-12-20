@@ -1,30 +1,39 @@
-
+﻿// src/modules/automation/agentTool.model.js
 const mongoose = require('mongoose');
 
 const agentToolSchema = new mongoose.Schema(
-    {
-        name: { type: String, required: true, unique: true },      // 'send_notification', 'check_doctor_availability'
-        displayName: String,
-        description: String,
-        kind: {
-        type: String,
-        enum: ['node_internal', 'node_api', 'ai_service'],      // where the tool executes
-        default: 'node_internal',
-        },
-        // For 'node_internal': handler key in node type registry
-        // For 'node_api': http path + method on Node API
-        // For 'ai_service': endpoint on Python service
-        config: Object,
-        requiredPermissions: [String],                             // RBAC permissions the actor must have
-        requiresApproval: { type: Boolean, default: false },
-        rateLimitPerMinute: { type: Number, default: 60 },
-        enabled: { type: Boolean, default: true },
-        allowedRoles: [String],                                   // roles allowed to call this tool
-        inputSchema: Object,                                      // JSON schema for validation
-        outputSchema: Object,                                     // JSON schema for the response
-        requiredPermission: String,                               // e.g. 'patient:read'
+  {
+    name: { type: String, required: true, unique: true, trim: true },
+    displayName: { type: String },
+    description: { type: String, maxlength: 1000 },
+    kind: {
+      type: String,
+      enum: ['node_internal', 'node_api', 'ai_service'],
+      required: true,
+      default: 'node_internal',
     },
-    { timestamps: true }
+    config: Object,
+
+    inputSchema: Object,
+    outputSchema: Object,
+
+    requiredPermissions: [String],
+    allowedRoles: [String],
+    requiresApproval: { type: Boolean, default: false },
+
+    rateLimitPerMinute: { type: Number, default: 60, min: 1, max: 10000 },
+    rateLimitPerUserPerMinute: { type: Number, default: 20, min: 1, max: 5000 },
+
+    enabled: { type: Boolean, default: true, index: true },
+
+    lastUsedAt: Date,
+    totalCalls: { type: Number, default: 0 },
+    totalErrors: { type: Number, default: 0 },
+  },
+  { timestamps: true }
 );
+
+// Only the text index — no duplicate enabled index
+agentToolSchema.index({ name: 'text' });
 
 module.exports = mongoose.model('AgentTool', agentToolSchema);

@@ -8,4 +8,5 @@ module.exports = {
     loop: require('./loop.node'),
     delay: require('./delay.node'),
     agent: require('./agent.node'),
+    integration: require('./integration.node'),
 };

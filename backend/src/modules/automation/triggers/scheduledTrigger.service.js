@@ -22,7 +22,8 @@ const scheduledQueue = new Queue(QUEUE_NAME, {
 
 // Compute next fire time from a cron expression
 function nextFireAt(cron, timezone) {
-  const interval = cronParser.parseExpression(cron, { tz: timezone || 'Asia/Kolkata' });
+  const parse = cronParser.CronExpressionParser?.parse || cronParser.parseExpression;
+  const interval = parse(cron, { tz: timezone || 'Asia/Kolkata' });
   return interval.next().toDate();
 }
 

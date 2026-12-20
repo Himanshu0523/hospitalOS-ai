@@ -18,6 +18,23 @@ async function authenticate(req, _res, next) {
             throw new UnauthorizedError('Invalid or expired token', 'INVALID_TOKEN');
         }
 
+        if (payload.type === 'agent') {
+            // Agent token — trust the payload's roles directly, no DB lookup needed
+            req.user = {
+                id: payload.sub,
+                hospitalId: payload.hid,
+                name: 'agent-service',
+                email: null,
+                roles: payload.roles || [],
+                roleIds: [],
+                departmentIds: [],
+                permissions: [], // agent tokens have no direct permissions —
+                                 // they can only call agent endpoints
+                isAgent: true,
+            };
+            return next();
+        }
+
         const user = await User.findById(payload.sub).populate('roles');
         if (!user || user.status !== 'active') {
             throw new UnauthorizedError('User not active');

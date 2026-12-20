@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const agentRunSchema = new mongoose.Schema(
@@ -16,12 +15,28 @@ const agentRunSchema = new mongoose.Schema(
       durationMs: Number,
       at: Date,
     }],
-    status: { type: String, enum: ['success','failed','pending_approval'], default: 'success', index: true },
+    status: { type: String, enum: ['success', 'failed', 'pending_approval'], default: 'success', index: true },
     error: String,
     durationMs: Number,
     requiresHumanApproval: { type: Boolean, default: false },
     approvalId: { type: mongoose.Schema.Types.ObjectId, ref: 'Approval' },
+
+    // Workflow linkage
     workflowExecutionId: { type: mongoose.Schema.Types.ObjectId, ref: 'WorkflowExecution', index: true },
+    workflowNodeId: String,
+
+    // Agent registry linkage
+    agentRegistryId: { type: mongoose.Schema.Types.ObjectId, ref: 'AgentRegistry', index: true },
+
+    // LLM usage (populated if provider used)
+    llmUsage: {
+      provider: String,
+      model: String,
+      promptTokens: Number,
+      completionTokens: Number,
+      totalTokens: Number,
+      estimatedCostUsd: Number,
+    },
   },
   { timestamps: true }
 );
