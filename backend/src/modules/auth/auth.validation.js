@@ -6,7 +6,7 @@ const loginSchema = z.object({
     password: z.string().min(1).max(128),
     hospitalCode: z.string().optional(), // for multi-tenant login
     // Accepts either a 6-digit TOTP code or a 10-character hex recovery code
-    mfaToken: z.string().regex(/^(\d{6}|[A-Fa-f0-9]{10})$/).optional(),
+    mfaToken: z.string().regex(/^\d{6}$|^[A-F0-9]{10}$/i).optional(),
 });
 
 const refreshSchema = z.object({}).optional(); // token comes from cookie

@@ -1,0 +1,9 @@
+:root {
+    --hos-canvas: #F4F7FC;
+    --hos-primary: #1D6FF2;
+    --hos-primary-hover: #155bcc;
+    --hos-success-bg: #e7f7ee; --hos-success-fg: #137a45;
+    --hos-warn-bg: #fff5e0;    --hos-warn-fg: #a35c00;
+    --hos-error-bg: #fdecec;   --hos-error-fg: #b42318;
+    --hos-info-bg: #e8f1fe;    --hos-info-fg: #1D6FF2;
+}
