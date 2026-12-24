@@ -3,8 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { selectAuth, selectIsAuthed, setCredentials, clearAuth, setStatus } from "./authSlice";
 import { authService } from "./auth.service";
-import { bindApiClient, ensureCsrfToken } from "../../services/apiClient";
-import { store } from "../../app/store";
+import { ensureCsrfToken } from "../../services/apiClient";
 
 export default function ProtectedRoute({ children, requiredPermission }) {
   const dispatch = useDispatch();
@@ -12,14 +11,6 @@ export default function ProtectedRoute({ children, requiredPermission }) {
   const { user, accessToken, permissions } = useSelector(selectAuth);
   const isAuthed = useSelector(selectIsAuthed);
   const bootstrapped = useRef(false);
-
-  // Bind apiClient hooks once
-  useEffect(() => {
-    bindApiClient({
-      getToken: () => store.getState().auth.accessToken,
-      onUnauth: () => dispatch(clearAuth()),
-    });
-  }, [dispatch]);
 
   // On first mount with token but no user → fetch /auth/me
   useEffect(() => {

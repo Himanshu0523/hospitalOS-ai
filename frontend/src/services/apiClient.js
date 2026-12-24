@@ -111,7 +111,7 @@ apiClient.interceptors.response.use(
         const csrf = await ensureCsrfToken(true);
         original.headers["x-csrf-token"] = csrf;
         return apiClient(original);
-      } catch (e) {
+      } catch {
         return Promise.reject(error);
       }
     }

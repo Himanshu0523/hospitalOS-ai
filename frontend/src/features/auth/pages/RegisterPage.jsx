@@ -9,7 +9,7 @@ import { setCredentials } from "../authSlice";
 import AuthLayout from "../AuthLayout";
 import { Field, TextInput, PasswordInput, SubmitButton, AlertBanner } from "./_fields";
 
-const ROLES = ["doctor", "nurse", "receptionist", "lab_technician", "pharmacist", "billing_executive", "hr", "admin"];
+const ROLES = ["patient", "doctor", "nurse", "receptionist", "lab_technician", "pharmacist", "billing_executive", "hr", "admin"];
 
 const STEPS = [
   { n: 1, title: "Verify Hospital Code" },
@@ -21,7 +21,6 @@ export default function RegisterPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const inviteToken = params.get("token");
   const hospitalParam = params.get("hospital") || "";
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({

@@ -10,6 +10,7 @@ import { setCredentials } from "../authSlice";
 import AuthLayout from "../AuthLayout";
 import { Field, TextInput, SubmitButton, AlertBanner } from "./_fields";
 import { ensureCsrfToken } from "../../../services/apiClient";
+import { safeRedirect } from "../authUtils";
 
 export default function MfaPage() {
   const dispatch = useDispatch();
@@ -67,7 +68,7 @@ export default function MfaPage() {
       ensureCsrfToken().catch(() => {});
       dispatch(setCredentials({ accessToken: data.accessToken, user: data.user }));
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      navigate(redirect || "/dashboard", { replace: true });
+      navigate(safeRedirect(redirect), { replace: true });
     } catch (err) {
       const code = err.response?.data?.error?.code;
       const message = err.response?.data?.error?.message || "Verification failed.";

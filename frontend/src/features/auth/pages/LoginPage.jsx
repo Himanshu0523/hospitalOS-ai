@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { loginSchema } from "../authSchema";
 import { authService } from "../auth.service";
@@ -9,10 +9,12 @@ import { setCredentials } from "../authSlice";
 import AuthLayout from "../AuthLayout";
 import { Field, TextInput, PasswordInput, SubmitButton, AlertBanner } from "./_fields";
 import { ensureCsrfToken } from "../../../services/apiClient";
+import { safeRedirect } from "../authUtils";
 
 export default function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const redirect = params.get("redirect");
   const hospitalParam = params.get("hospital") || "";
@@ -38,8 +40,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (errorParam === "session_expired") setServerError("Your session expired. Please sign in again.");
-    if (errorParam === "account_locked") setServerError("Account locked. Try again later.");
-  }, [errorParam]);
+    else if (errorParam === "account_locked") setServerError("Account locked. Try again later.");
+    else if (location.state?.error) setServerError(location.state.error);
+  }, [errorParam, location.state]);
 
   useEffect(() => {
     if (lockRemaining === null) return;
@@ -59,7 +62,7 @@ export default function LoginPage() {
       // Prime CSRF for subsequent cookie-auth calls (refresh/logout)
       ensureCsrfToken().catch(() => {});
       dispatch(setCredentials({ accessToken: data.accessToken, user: data.user }));
-      navigate(redirect || "/dashboard", { replace: true });
+      navigate(safeRedirect(redirect), { replace: true });
     } catch (err) {
       const code = err.response?.data?.error?.code;
       const message = err.response?.data?.error?.message || "Something went wrong. Please try again.";
@@ -69,7 +72,7 @@ export default function LoginPage() {
         sessionStorage.setItem("mfa_email", values.email);
         sessionStorage.setItem("mfa_password", values.password);
         sessionStorage.setItem("mfa_hospitalCode", values.hospitalCode ? values.hospitalCode.toUpperCase() : "");
-        navigate("/mfa", { replace: true });
+        navigate(redirect ? `/mfa?redirect=${encodeURIComponent(redirect)}` : "/mfa", { replace: true });
         return;
       }
 
@@ -119,6 +122,7 @@ export default function LoginPage() {
             inputMode="email"
             autoComplete="email"
             placeholder="you@hospital.org"
+            disabled={isSubmitting}
             error={errors.email?.message}
             {...emailReg}
             ref={(el) => { emailReg.ref(el); emailRef.current = el; }}
@@ -130,6 +134,7 @@ export default function LoginPage() {
             id="password"
             autoComplete="current-password"
             placeholder="••••••••"
+            disabled={isSubmitting}
             error={errors.password?.message}
             {...register("password")}
           />
@@ -145,6 +150,7 @@ export default function LoginPage() {
             id="hospitalCode"
             autoComplete="organization"
             placeholder="HOSP001"
+            disabled={isSubmitting}
             error={errors.hospitalCode?.message}
             {...register("hospitalCode")}
           />
@@ -152,7 +158,7 @@ export default function LoginPage() {
 
         <div className="flex items-center justify-between">
           <label className="inline-flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register("rememberMe")} />
+            <input type="checkbox" disabled={isSubmitting} className="h-4 w-4 rounded border-slate-300" {...register("rememberMe")} />
             Keep me signed in for 30 days
           </label>
           <Link to="/forgot-password" className="text-sm font-medium text-[var(--hos-primary)] hover:underline">
