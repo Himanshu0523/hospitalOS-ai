@@ -28,13 +28,15 @@ export const NAV_GROUPS = [
       { to: "/laboratory",        label: "Laboratory",       icon: FlaskConical,   permission: "lab_order:read" },
       { to: "/radiology",         label: "Radiology",        icon: Scan,           permission: "lab_order:read" },
       { to: "/admissions",        label: "Admissions",       icon: Bed,            permission: "admission:read" },
+      { to: "/pharmacy",          label: "Pharmacy",         icon: Pill,           permission: "pharmacy:read" },
+      { to: "/nursing",           label: "Nursing",          icon: Activity,       permission: "medical_record:create" },
+      { to: "/wards",             label: "Wards & Beds",     icon: Bed,            permission: "admission:read" },
     ],
   },
   {
     label: "Operations",
     items: [
       { to: "/billing",                   label: "Billing",                  icon: CreditCard,  permission: "billing:read" },
-      { to: "/pharmacy",                  label: "Pharmacy",                 icon: Pill,        permission: "pharmacy:read" },
       { to: "/approvals",                 label: "Approvals",                icon: ShieldCheck, permission: "audit:read" },
       { to: "/notifications",             label: "Notifications",            icon: Bell },
       { to: "/notifications/preferences", label: "Notification preferences", icon: Bell },

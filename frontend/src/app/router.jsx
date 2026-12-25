@@ -12,7 +12,6 @@ import ProtectedRoute from "../features/auth/ProtectedRoute";
 import { selectIsAuthed } from "../features/auth/authSlice";
 import AppLayout from "../layouts/AppLayout";
 import DashboardPage from "../features/dashboard/DashboardPage";
-import PlaceholderPage from "../features/dashboard/PlaceholderPage";
 
 // F2: Patients
 import PatientsListPage from "../features/patients/PatientsListPage";
@@ -55,6 +54,7 @@ import AuditLogPage from "../features/admin/AuditLogPage";
 import SecurityEventsPage from "../features/admin/SecurityEventsPage";
 import BreakGlassReviewPage from "../features/admin/BreakGlassReviewPage";
 
+// F8: AI Automation
 import AIDashboardPage from "../features/ai/AIDashboardPage";
 import WorkflowsListPage from "../features/ai/WorkflowsListPage";
 import WorkflowBuilderPage from "../features/ai/WorkflowBuilderPage";
@@ -69,17 +69,44 @@ import IntegrationsPage from "../features/ai/IntegrationsPage";
 import PromptsPage from "../features/ai/PromptsPage";
 import EvaluationsPage from "../features/ai/EvaluationsPage";
 
+// F9: Pharmacy, Admissions & Nursing
+import MedicinesListPage from "../features/pharmacy/MedicinesListPage";
+import MedicineCreatePage from "../features/pharmacy/MedicineCreatePage";
+import MedicineDetailPage from "../features/pharmacy/MedicineDetailPage";
+import AdmissionsListPage from "../features/admissions/AdmissionsListPage";
+import AdmissionCreatePage from "../features/admissions/AdmissionCreatePage";
+import AdmissionDetailPage from "../features/admissions/AdmissionDetailPage";
+import WardsBedsPage from "../features/admissions/WardsBedsPage";
+import NursingPage from "../features/nursing/NursingPage";
+import NursingVitalsHistoryPage from "../features/nursing/NursingVitalsHistoryPage";
+
+// Laboratory
+import LabOrdersListPage from "../features/laboratory/LabOrdersListPage";
+import LabOrderCreatePage from "../features/laboratory/LabOrderCreatePage";
+import LabOrderDetailPage from "../features/laboratory/LabOrderDetailPage";
+
+// Radiology
+import RadiologyListPage from "../features/radiology/RadiologyListPage";
+import RadiologyCreatePage from "../features/radiology/RadiologyCreatePage";
+import RadiologyDetailPage from "../features/radiology/RadiologyDetailPage";
+
+// Emergency
+import EmergencyListPage from "../features/emergency/EmergencyListPage";
+import EmergencyCreatePage from "../features/emergency/EmergencyCreatePage";
+import EmergencyDetailPage from "../features/emergency/EmergencyDetailPage";
+
+// Operations
+import InventoryPage from "../features/inventory/InventoryPage";
+import InsurancePage from "../features/insurance/InsurancePage";
+import HRPage from "../features/hr/HRPage";
+
+// Settings & Analytics
+import SettingsPage from "../features/settings/SettingsPage";
+import AnalyticsPage from "../features/analytics/AnalyticsPage";
+
 function PublicOnly({ children }) {
   const isAuthed = useSelector(selectIsAuthed);
   return isAuthed ? <Navigate to="/dashboard" replace /> : children;
-}
-
-function P({ title }) {
-  return (
-    <ProtectedRoute>
-      <PlaceholderPage title={title} />
-    </ProtectedRoute>
-  );
 }
 
 export default function AppRouter() {
@@ -103,6 +130,7 @@ export default function AppRouter() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
 
         {/* Patients */}
         <Route path="/patients" element={<PatientsListPage />} />
@@ -125,10 +153,35 @@ export default function AppRouter() {
         <Route path="/prescriptions/new" element={<PrescriptionCreatePage />} />
         <Route path="/prescriptions/:id" element={<PrescriptionDetailPage />} />
 
-        {/* Remaining Placeholders */}
-        <Route path="/laboratory" element={<P title="Laboratory" />} />
-        <Route path="/radiology" element={<P title="Radiology" />} />
-        <Route path="/admissions" element={<P title="Admissions" />} />
+        {/* Nursing */}
+        <Route path="/nursing" element={<NursingPage />} />
+        <Route path="/nursing/vitals/:patientId" element={<NursingVitalsHistoryPage />} />
+
+        {/* Pharmacy */}
+        <Route path="/pharmacy" element={<MedicinesListPage />} />
+        <Route path="/pharmacy/new" element={<MedicineCreatePage />} />
+        <Route path="/pharmacy/:id" element={<MedicineDetailPage />} />
+
+        {/* Admissions & Wards */}
+        <Route path="/admissions" element={<AdmissionsListPage />} />
+        <Route path="/admissions/new" element={<AdmissionCreatePage />} />
+        <Route path="/admissions/:id" element={<AdmissionDetailPage />} />
+        <Route path="/wards" element={<WardsBedsPage />} />
+
+        {/* Laboratory */}
+        <Route path="/laboratory" element={<LabOrdersListPage />} />
+        <Route path="/laboratory/new" element={<LabOrderCreatePage />} />
+        <Route path="/laboratory/:id" element={<LabOrderDetailPage />} />
+
+        {/* Radiology */}
+        <Route path="/radiology" element={<RadiologyListPage />} />
+        <Route path="/radiology/new" element={<RadiologyCreatePage />} />
+        <Route path="/radiology/:id" element={<RadiologyDetailPage />} />
+
+        {/* Emergency */}
+        <Route path="/emergency" element={<EmergencyListPage />} />
+        <Route path="/emergency/new" element={<EmergencyCreatePage />} />
+        <Route path="/emergency/:id" element={<EmergencyDetailPage />} />
 
         {/* Billing */}
         <Route path="/billing" element={<InvoicesListPage />} />
@@ -142,6 +195,11 @@ export default function AppRouter() {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/notifications/preferences" element={<NotificationPreferencesPage />} />
 
+        {/* Operations */}
+        <Route path="/inventory" element={<InventoryPage />} />
+        <Route path="/hr" element={<HRPage />} />
+        <Route path="/insurance" element={<InsurancePage />} />
+
         {/* Admin */}
         <Route path="/admin/users" element={<UsersListPage />} />
         <Route path="/admin/users/:id" element={<UserDetailPage />} />
@@ -150,7 +208,7 @@ export default function AppRouter() {
         <Route path="/admin/audit" element={<AuditLogPage />} />
         <Route path="/admin/security-events" element={<SecurityEventsPage />} />
         <Route path="/admin/break-glass" element={<BreakGlassReviewPage />} />
-        <Route path="/admin/settings" element={<P title="Settings" />} />
+        <Route path="/admin/settings" element={<SettingsPage />} />
 
         {/* AI Automation */}
         <Route path="/ai/dashboard" element={<AIDashboardPage />} />
@@ -166,7 +224,8 @@ export default function AppRouter() {
         <Route path="/ai/alerts" element={<AlertsPage />} />
         <Route path="/ai/integrations" element={<IntegrationsPage />} />
         <Route path="/ai/prompts" element={<PromptsPage />} />
-        <Route path="/ai/evaluations" element={<EvaluationsPage />} />      </Route>
+        <Route path="/ai/evaluations" element={<EvaluationsPage />} />
+      </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFoundPage />} />

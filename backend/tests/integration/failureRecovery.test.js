@@ -1,6 +1,6 @@
 require('../setup');
 const mongoose = require('mongoose');
-const { connectDB, disconnectDB } = require('../../src/config/database');
+const { connectDB, disconnectDB } = require('../../src/config/db');
 
 const Hospital = require('../../src/modules/hospitals/hospital.model');
 const Role = require('../../src/modules/roles/role.model');

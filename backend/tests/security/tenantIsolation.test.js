@@ -3,7 +3,7 @@ require('../setup');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const createApp = require('../../src/app');
-const { connectDB, disconnectDB } = require('../../src/config/database');
+const { connectDB, disconnectDB } = require('../../src/config/db');
 
 const Hospital = require('../../src/modules/hospitals/hospital.model');
 const Role = require('../../src/modules/roles/role.model');

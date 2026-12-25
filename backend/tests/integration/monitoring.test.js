@@ -3,7 +3,7 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const createApp = require('../../src/app');
 const { connectDB, disconnectDB } = require('../../src/config/db');
-const { AlertRule } = require('../../src/modules/ai/alertRule.model');
+const AlertRule = require('../../src/modules/ai/alertRule.model');
 
 const Hospital = require('../../src/modules/hospitals/hospital.model');
 const Role = require('../../src/modules/roles/role.model');
@@ -12,7 +12,6 @@ const AiUsageLog = require('../../src/modules/ai/aiUsageLog.model');
 const PromptVersion = require('../../src/modules/ai/promptVersion.model');
 const AiEvaluation = require('../../src/modules/ai/aiEvaluation.model');
 const AgentFeedback = require('../../src/modules/ai/agentFeedback.model');
-const AlertRule = require('../../src/modules/ai/alertRule.model');
 const usageService = require('../../src/modules/ai/aiUsage.service');
 const evalService = require('../../src/modules/ai/aiEvaluation.service');
 const feedbackService = require('../../src/modules/ai/agentFeedback.service');
