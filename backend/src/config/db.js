@@ -22,6 +22,7 @@ async function connectDB() {
         return conn;
     } catch (err) {
         console.error('[DB] MongoDB connection failed:', err.message);
+        if (process.env.NODE_ENV === 'test') throw err;
         process.exit(1);
     }
 }

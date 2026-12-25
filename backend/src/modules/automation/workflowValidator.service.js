@@ -37,10 +37,6 @@ function validate(workflow) {
         if (!t.condition?.field) errors.push('Trigger.condition.field is required');
         if (!t.condition?.op) errors.push('Trigger.condition.op is required');
     }
-    // inside per-node validation:
-    if (t.type === 'integration' && !t.config?.provider) {
-        errors.push(`Node ${node.id}: integration node require config.provider`);
-    }
 
     // Nodes
     if (!Array.isArray(workflow.nodes) || workflow.nodes.length === 0) {
@@ -84,6 +80,9 @@ function validate(workflow) {
         }
         if (node.type === 'agent' && !node.config?.agentName) {
             errors.push(`Node ${node.id}: agent node requires config.agentName`);
+        }
+        if (node.type === 'integration' && !node.config?.provider) {
+            errors.push(`Node ${node.id}: integration node requires config.provider`);
         }
     }
 
@@ -141,6 +140,10 @@ function validate(workflow) {
             if (reachable.has(cur)) continue;
             reachable.add(cur);
             for (const { to } of adjacency.get(cur) || []) stack.push(to);
+            const curNode = workflow.nodes.find((n) => n.id === cur);
+            if (curNode?.type === 'loop' && curNode.config?.bodyNodeId) {
+                stack.push(curNode.config.bodyNodeId);
+            }
         }
         for (const node of workflow.nodes) {
             if (!reachable.has(node.id)) errors.push(`Node "${node.id}" is unreachable from trigger`);

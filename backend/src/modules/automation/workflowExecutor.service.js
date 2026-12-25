@@ -108,7 +108,7 @@ async function start({ hospitalId, workflowId, trigger, input, actorId }) {
   const triggerNode = workflow.nodes.find(n => n.type === 'trigger');
   if (!triggerNode) {
     execution.status = 'failed';
-    execution.error = `Node ${node.id} failed: ${error.message} (attempts: ${attempts})`;
+    execution.error = 'Workflow has no trigger node';
     await execution.save();
     return execution;
   }
@@ -250,6 +250,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
 
       // Check if all branches completed successfully
       const updated = await WorkflowExecution.findById(execution._id);
+      execution.branches = updated.branches;
       const failed = updated.branches.some(b => b.status === 'failed');
       const allDone = updated.branches.every(b => ['completed', 'failed'].includes(b.status));
 
@@ -318,7 +319,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
       // Persist loop state and run next iteration
       execution.loopState = {
         nodeId: loopNodeId,
-        iteration: nextItemIndex,
+        iteration: nextItemIndex + 1,
         maxIterations,
         items,
       };
@@ -366,6 +367,7 @@ async function runFromNode(execution, workflow, nodeId, context, state) {
           runBranch(execution, workflow, i, e.to, context, state)
         ));
         const updated = await WorkflowExecution.findById(execution._id);
+        execution.branches = updated.branches;
         const failed = updated.branches.some(b => b.status === 'failed');
         if (failed) {
           execution.status = 'failed';
@@ -685,6 +687,9 @@ async function getExecution(hospitalId, executionId) {
 }
 
 async function listExecutions(hospitalId, workflowId, { page = 1, limit = 20 } = {}) {
+  const wf = await Workflow.findOne({ _id: workflowId, hospitalId }).lean();
+  if (!wf) throw new NotFoundError('Workflow not found');
+
   const q = { hospitalId, workflowId };
   const skip = (page - 1) * limit;
   const [items, total] = await Promise.all([
