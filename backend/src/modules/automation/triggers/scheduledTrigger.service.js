@@ -10,15 +10,17 @@ const executor = require('../workflowExecutor.service');
 const logger = require('../../../config/logger');
 
 const QUEUE_NAME = 'workflow-scheduled';
-const scheduledQueue = new Queue(QUEUE_NAME, {
-  connection: redis,
-  defaultJobOptions: {
-    removeOnComplete: 50,
-    removeOnFail: 100,
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 5000 },
-  },
-});
+const scheduledQueue = redis
+  ? new Queue(QUEUE_NAME, {
+      connection: redis,
+      defaultJobOptions: {
+        removeOnComplete: 50,
+        removeOnFail: 100,
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 5000 },
+      },
+    })
+  : { add: async () => null, remove: async () => null, getJob: async () => null, close: async () => {} };
 
 // Compute next fire time from a cron expression
 function nextFireAt(cron, timezone) {
