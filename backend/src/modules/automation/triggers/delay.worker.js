@@ -18,6 +18,7 @@ async function handle(job) {
 }
 
 function startDelayWorker() {
+  if (!redis) return null;
   const worker = new Worker(QUEUE_NAME, handle, { connection: redis, concurrency: 5 });
   worker.on('failed', (job, err) =>
     logger.error({ err: err.message, jobId: job?.id }, 'delay job failed')

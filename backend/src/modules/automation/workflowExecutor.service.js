@@ -9,10 +9,12 @@ const { Queue } = require('bullmq');
 const redis = require('../../config/redis');
 
 // Delay queue for pause-and-resume
-const delayQueue = new Queue('workflow-delay', {
-  connection: redis,
-  defaultJobOptions: { removeOnComplete: 50, removeOnFail: 50, attempts: 3 },
-});
+const delayQueue = redis
+  ? new Queue('workflow-delay', {
+      connection: redis,
+      defaultJobOptions: { removeOnComplete: 50, removeOnFail: 50, attempts: 3 },
+    })
+  : { add: async () => null, close: async () => {} };
 
 const MAX_NODES_PER_EXECUTION = 500;
 const MAX_PARALLEL_BRANCHES = 20;
