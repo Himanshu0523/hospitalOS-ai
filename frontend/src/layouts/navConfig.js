@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Users, Calendar, Stethoscope, ClipboardList,
   Pill, FlaskConical, Scan, Bed, CreditCard, ShieldCheck, ShieldAlert, UserCog,
   Bell, Settings, Brain, Workflow, Activity, FileText,
-  Wrench, AlertTriangle, Plug,
+  Wrench, AlertTriangle, Plug, Droplets, Truck,
 } from "lucide-react";
 
 // Each item: { to, label, icon, permission? }
@@ -28,6 +28,8 @@ export const NAV_GROUPS = [
       { to: "/laboratory",        label: "Laboratory",       icon: FlaskConical,   permission: "lab_order:read" },
       { to: "/radiology",         label: "Radiology",        icon: Scan,           permission: "lab_order:read" },
       { to: "/admissions",        label: "Admissions",       icon: Bed,            permission: "admission:read" },
+      { to: "/bloodbank",         label: "Blood Bank",       icon: Droplets,       permission: "medical_record:read" },
+      { to: "/ambulance",         label: "Ambulance",        icon: Truck,          permission: "appointment:read" },
       { to: "/pharmacy",          label: "Pharmacy",         icon: Pill,           permission: "pharmacy:read" },
       { to: "/nursing",           label: "Nursing",          icon: Activity,       permission: "medical_record:create" },
       { to: "/wards",             label: "Wards & Beds",     icon: Bed,            permission: "admission:read" },

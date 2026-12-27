@@ -28,6 +28,9 @@ import DoctorSchedulesPage from "../features/appointments/DoctorSchedulesPage";
 import OPDQueuePage from "../features/clinical/OPDQueuePage";
 import OPDCheckinPage from "../features/clinical/OPDCheckinPage";
 import EncounterPage from "../features/clinical/EncounterPage";
+import EncountersListPage from "../features/clinical/EncountersListPage";
+import BloodBankPage from "../features/bloodbank/BloodBankPage";
+import AmbulancePage from "../features/ambulance/AmbulancePage";
 import EncounterHistoryPage from "../features/clinical/EncounterHistoryPage";
 import PrescriptionsListPage from "../features/clinical/PrescriptionsListPage";
 import PrescriptionCreatePage from "../features/clinical/PrescriptionCreatePage";
@@ -147,6 +150,9 @@ export default function AppRouter() {
         {/* Clinical Core */}
         <Route path="/opd" element={<OPDQueuePage />} />
         <Route path="/opd/checkin" element={<OPDCheckinPage />} />
+        <Route path="/encounters" element={<EncountersListPage />} />
+        <Route path="/bloodbank" element={<BloodBankPage />} />
+        <Route path="/ambulance" element={<AmbulancePage />} />
         <Route path="/encounters/new" element={<EncounterPage />} />
         <Route path="/encounters/:id/history" element={<EncounterHistoryPage />} />
         <Route path="/prescriptions" element={<PrescriptionsListPage />} />
