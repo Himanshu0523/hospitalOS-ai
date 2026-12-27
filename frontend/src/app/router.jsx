@@ -31,6 +31,8 @@ import EncounterPage from "../features/clinical/EncounterPage";
 import EncountersListPage from "../features/clinical/EncountersListPage";
 import BloodBankPage from "../features/bloodbank/BloodBankPage";
 import AmbulancePage from "../features/ambulance/AmbulancePage";
+import KitchenPage from "../features/kitchen/KitchenPage";
+import PhysiotherapyPage from "../features/physiotherapy/PhysiotherapyPage";
 import EncounterHistoryPage from "../features/clinical/EncounterHistoryPage";
 import PrescriptionsListPage from "../features/clinical/PrescriptionsListPage";
 import PrescriptionCreatePage from "../features/clinical/PrescriptionCreatePage";
@@ -153,6 +155,8 @@ export default function AppRouter() {
         <Route path="/encounters" element={<EncountersListPage />} />
         <Route path="/bloodbank" element={<BloodBankPage />} />
         <Route path="/ambulance" element={<AmbulancePage />} />
+        <Route path="/kitchen" element={<KitchenPage />} />
+        <Route path="/physiotherapy" element={<PhysiotherapyPage />} />
         <Route path="/encounters/new" element={<EncounterPage />} />
         <Route path="/encounters/:id/history" element={<EncounterHistoryPage />} />
         <Route path="/prescriptions" element={<PrescriptionsListPage />} />
